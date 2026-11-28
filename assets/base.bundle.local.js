@@ -26527,10 +26527,6 @@ function useAtomValueWithDelay<Value>(
   var activeNavTabAtom = persistedStringAtom("navActiveTab", "toc");
   var dockMenuValueAtom = persistedStringAtom("dockMenuValue", "");
   var selectedGlossaryTermAtom = ephemeralAtom(null);
-  var slVideoPositionAtom = persistedJsonAtom(
-    "slVideoPosition",
-    null
-  );
 
   // src/features/settings/hooks/useThemeSync.ts
   var CHROME_CONTAINER_IDS = ["interface-container", "nav-container"];
@@ -39695,150 +39691,54 @@ function useAtomValueWithDelay<Value>(
     const activeMedia = useAtomValue(activeMediaAtom);
     const setActiveMedia = useSetAtom(activeMediaAtom);
     const lang = useAtomValue(currentLanguageAtom);
-    const isMobile = useIsMobile();
     const { t } = useTranslation();
-    const containerRef = (0, import_react14.useRef)(null);
     const videoRef = (0, import_react14.useRef)(null);
-    const dragOffsetRef = (0, import_react14.useRef)(null);
-    const [position, setPosition] = useAtom(slVideoPositionAtom);
-    const [isDragging, setIsDragging] = (0, import_react14.useState)(false);
-    const [aspectRatio, setAspectRatio] = (0, import_react14.useState)(null);
-    const src = features.signLanguage && slMode && videoFilename !== null ? `./content/i18n/${lang}/video/${videoFilename}` : null;
     (0, import_react14.useEffect)(() => {
-      setAspectRatio(null);
-    }, [src]);
-    (0, import_react14.useEffect)(() => {
-      if (activeMedia !== "tts") return;
-      videoRef.current?.pause();
+      if (activeMedia === "tts") videoRef.current?.pause();
     }, [activeMedia]);
-    if (src === null) return null;
-    const positioned = position !== null;
-    const baseWidth = 320;
-    const videoHeight = aspectRatio ? Math.round(baseWidth / aspectRatio) : Math.round(baseWidth * (3 / 5));
-    const handleHeight = isMobile ? 44 : 24;
-    const containerHeight = videoHeight + handleHeight;
-    const clamp3 = (next) => {
-      const el = containerRef.current;
-      const w = el?.offsetWidth ?? baseWidth;
-      const h = el?.offsetHeight ?? containerHeight;
-      return {
-        x: Math.max(0, Math.min(next.x, window.innerWidth - w)),
-        y: Math.max(0, Math.min(next.y, window.innerHeight - h))
-      };
-    };
-    const onPointerDown = (e) => {
-      const el = containerRef.current;
-      if (!el) return;
-      e.preventDefault();
-      const rect = el.getBoundingClientRect();
-      dragOffsetRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-      e.currentTarget.setPointerCapture(e.pointerId);
-      setIsDragging(true);
-    };
-    const onPointerMove = (e) => {
-      const el = containerRef.current;
-      const offset4 = dragOffsetRef.current;
-      if (!el || !offset4) return;
-      const next = clamp3({ x: e.clientX - offset4.x, y: e.clientY - offset4.y });
-      el.style.left = `${next.x}px`;
-      el.style.top = `${next.y}px`;
-      el.style.right = "auto";
-      el.style.bottom = "auto";
-    };
-    const onPointerUp = (e) => {
-      const el = containerRef.current;
-      const offset4 = dragOffsetRef.current;
-      if (!el || !offset4) return;
-      const next = clamp3({ x: e.clientX - offset4.x, y: e.clientY - offset4.y });
-      dragOffsetRef.current = null;
-      setPosition(next);
-      setIsDragging(false);
-    };
-    const style = positioned ? {
-      left: position.x,
-      top: position.y,
-      right: "auto",
-      bottom: "auto",
-      height: containerHeight
-    } : { height: containerHeight };
-    return /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)(
-      "div",
-      {
-        ref: containerRef,
-        style,
-        className: cn(
-          "fixed w-80 max-w-[calc(100vw-2rem)]",
-          "bg-black rounded-lg shadow-lg overflow-hidden z-[49]",
-          "transition-shadow",
-          isDragging && "shadow-2xl ring-2 ring-primary",
-          !positioned && "bottom-20 right-4"
-        ),
+
+    const dock = document.getElementById("adt-signer-dock");
+    if (!dock || !features.signLanguage || !slMode || !videoFilename) return null;
+    const label = t("sign-language-label") || "Sign language";
+    const src = `./content/i18n/${lang}/video/${videoFilename}`;
+    return (0, import_react_dom5.createPortal)(
+      (0, import_jsx_runtime29.jsxs)("aside", {
+        "data-sign-language-player": "",
+        "aria-label": label,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(
-            "div",
-            {
-              role: "button",
-              "aria-label": t("sign-language-drag-handle") || "Drag sign language video",
-              tabIndex: 0,
-              onPointerDown,
-              onPointerMove,
-              onPointerUp,
-              onPointerCancel: onPointerUp,
-              style: { height: handleHeight, touchAction: "none" },
-              className: cn(
-                "w-full flex items-center justify-center gap-2",
-                "bg-black/80 text-white/70 hover:text-white",
-                "cursor-grab select-none touch-none",
-                isDragging ? "cursor-grabbing" : "active:cursor-grabbing"
-              ),
-              children: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(
-                "span",
-                {
-                  "aria-hidden": true,
-                  className: cn(
-                    "rounded-full bg-white/60",
-                    isMobile ? "h-1.5 w-12" : "h-1 w-8"
-                  )
-                }
-              )
+          (0, import_jsx_runtime29.jsxs)("div", {
+            className: "adt-signer-toolbar",
+            children: [
+              (0, import_jsx_runtime29.jsx)("span", { children: label }),
+              (0, import_jsx_runtime29.jsx)("button", {
+                type: "button",
+                "aria-label": t("close") || "Close",
+                onClick: () => {
+                  videoRef.current?.pause();
+                  setSlMode(false);
+                },
+                children: (0, import_jsx_runtime29.jsx)(X, { className: "h-4 w-4", "aria-hidden": true })
+              })
+            ]
+          }),
+          (0, import_jsx_runtime29.jsx)("video", {
+            ref: videoRef,
+            src,
+            autoPlay: true,
+            muted: true,
+            playsInline: true,
+            controls: true,
+            "aria-label": label,
+            onPlay: () => setActiveMedia("sign-language"),
+            onRateChange: (event) => {
+              const video = event.currentTarget;
+              if (video.defaultPlaybackRate !== 1) video.defaultPlaybackRate = 1;
+              if (video.playbackRate !== 1) video.playbackRate = 1;
             }
-          ),
-          /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(
-            "button",
-            {
-              type: "button",
-              "aria-label": t("close") || "Close",
-              onPointerDown: (e) => e.stopPropagation(),
-              onClick: () => {
-                videoRef.current?.pause();
-                setSlMode(false);
-              },
-              className: "absolute right-1.5 top-1.5 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white/80 transition-colors hover:bg-black/90 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              children: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(X, { className: "h-4 w-4" })
-            }
-          ),
-          /* @__PURE__ */ (0, import_jsx_runtime29.jsx)(
-            "video",
-            {
-              ref: videoRef,
-              src,
-              autoPlay: true,
-              playsInline: true,
-              controls: true,
-              onLoadedMetadata: (e) => {
-                const v2 = e.currentTarget;
-                if (v2.videoWidth && v2.videoHeight) {
-                  setAspectRatio(v2.videoWidth / v2.videoHeight);
-                }
-              },
-              onPlay: () => setActiveMedia("sign-language"),
-              style: { height: videoHeight },
-              className: "w-full object-contain bg-black"
-            },
-            src
-          )
+          }, src)
         ]
-      }
+      }),
+      dock
     );
   }
 
@@ -50232,42 +50132,17 @@ function useAtomValueWithDelay<Value>(
   }
 
   // src/features/activity/components/ActivityDock.tsx
-  var import_react32 = __toESM(require_react(), 1);
   var import_jsx_runtime89 = __toESM(require_jsx_runtime(), 1);
   function ActivityDock() {
-    const { t } = useTranslation();
-    const { isCompact, shouldHide, isTop } = useDockContext();
     const activityMode = useAtomValue(activityModeAtom);
     const embed = useAtomValue(embedModeAtom);
     const submitState = useAtomValue(submitStateAtom);
     const submitVisible = useAtomValue(submitVisibleAtom);
-    const topClassname = embed ? "top-3" : isCompact ? "top-21" : "top-18";
-    const bottomClassname = embed ? "bottom-3" : isCompact ? "bottom-21" : "bottom-18";
-    const showPill = activityMode && submitVisible && !(embed && submitState === "next");
-    (0, import_react32.useEffect)(() => {
-      if (embed || !showPill) return;
-      document.body.setAttribute("data-activity-dock", isTop ? "top" : "bottom");
-      return () => document.body.removeAttribute("data-activity-dock");
-    }, [embed, showPill, isTop]);
-    if (!showPill) return null;
-    return /* @__PURE__ */ (0, import_jsx_runtime89.jsx)(
-      "div",
-      {
-        className: cn(
-          "justify-center",
-          "flex items-center gap-1 p-1 h-full w-fit",
-          "bg-popover/95 text-popover-foreground backdrop-blur-md",
-          "shadow-lg ring-1 ring-border",
-          "transition-all duration-200 ease-out will-change-transform",
-          "rounded-2xl",
-          "fixed z-[56] h-auto left-0 right-0 mx-auto",
-          isTop ? topClassname : bottomClassname,
-          shouldHide && "opacity-0 pointer-events-none",
-          shouldHide && (isTop ? "-translate-y-[150%]" : "translate-y-[150%]")
-        ),
-        "aria-label": t("dock-label") || "Activity controls",
-        children: /* @__PURE__ */ (0, import_jsx_runtime89.jsx)(DockActivityActions, {})
-      }
+    const dock = document.getElementById("adt-activity-actions");
+    if (!dock || !activityMode || !submitVisible || (embed && submitState === "next")) return null;
+    return (0, import_react_dom5.createPortal)(
+      (0, import_jsx_runtime89.jsx)(DockActivityActions, {}),
+      dock
     );
   }
 
@@ -59480,6 +59355,12 @@ ${OPTION_BASE} [${MARK_ATTR}="incorrect"] {
     const interfaceContainer = ensureContainer("interface-container");
     const navContainer = ensureContainer("nav-container");
     if (!interfaceContainer || !navContainer) return;
+    const main = document.querySelector("body > main");
+    if (main) {
+      const signerDock = ensureContainer("adt-signer-dock");
+      main.before(signerDock);
+      main.append(ensureContainer("adt-activity-actions"));
+    }
     interfaceContainer.style.zIndex = "60";
     navContainer.style.zIndex = "50";
     const chromeRoot = (0, import_client2.createRoot)(interfaceContainer);

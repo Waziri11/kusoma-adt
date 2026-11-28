@@ -1,29 +1,94 @@
-/* Keep the native sign-language player reachable and touch-draggable. */
+/* The signer and activity controls occupy their own space in the reader. */
+html {
+  scroll-padding-block-end: calc(var(--dock-height, var(--nav-height, 80px)) + 1rem);
+}
+
+#adt-signer-dock:empty,
+#adt-activity-actions:empty {
+  display: none;
+}
+
+#adt-activity-actions {
+  display: flex;
+  justify-content: center;
+  padding: 0 1rem 1rem;
+}
+
+#adt-activity-actions button {
+  min-height: 44px;
+}
+
+body:has(> #adt-signer-dock:not(:empty)) {
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+#adt-signer-dock {
+  width: min(20rem, calc(100% - 2rem));
+  margin: 1rem auto 0;
+}
+
 [data-sign-language-player] {
-  display: block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  z-index: 49 !important;
-  max-width: calc(100vw - 2rem) !important;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: #171717;
+  color: white;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 20%);
 }
+
+.adt-signer-toolbar {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline-start: 0.875rem;
+}
+
+.adt-signer-toolbar button {
+  display: grid;
+  width: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+}
+
+.adt-signer-toolbar button:hover,
+.adt-signer-toolbar button:focus-visible {
+  background: #404040;
+}
+
 [data-sign-language-player] video {
-  display: block !important;
-  width: 100% !important;
-  visibility: visible !important;
-  opacity: 1 !important;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 45dvh;
+  object-fit: contain;
+  background: black;
 }
-[data-sign-language-drag-handle] {
-  touch-action: none !important;
-  -webkit-user-select: none !important;
-  user-select: none !important;
-}
-@media (max-width: 767.98px) {
-  [data-sign-language-player] {
-    max-width: calc(100vw - 1rem) !important;
-    max-height: calc(100dvh - 4.5rem - env(safe-area-inset-bottom)) !important;
+
+@media (min-width: 68rem) and (min-height: 28rem) {
+  body:has(> #adt-signer-dock:not(:empty)) {
+    --signer-width: 20rem;
+    --signer-gutter: 1rem;
+    flex-direction: row;
+    justify-content: center;
+    padding-inline-end: calc(var(--signer-width) + 2 * var(--signer-gutter));
   }
-  [data-sign-language-player] video {
-    max-height: calc(100dvh - 7.25rem - env(safe-area-inset-bottom)) !important;
+
+  body:has(> #adt-signer-dock:not(:empty)) > main {
+    min-width: 0;
   }
-  [data-sign-language-drag-handle] { min-height: 44px !important; }
+
+  #adt-signer-dock {
+    position: fixed;
+    inset-block-start: var(--signer-gutter);
+    inset-inline-end: var(--signer-gutter);
+    width: var(--signer-width);
+    margin: 0;
+  }
+
+  body[nav-position="top"] #adt-signer-dock {
+    inset-block-start: calc(var(--nav-height, 80px) + var(--signer-gutter));
+  }
 }

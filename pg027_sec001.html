@@ -8,28 +8,38 @@
     <meta name="title-id" content="pg027_sec001" />
 <meta name="page-section-id" content="27" />
     <link href="./content/tailwind_output.css?v=53" rel="stylesheet">
-    <link href="./assets/libs/fontawesome/css/all.min.css?v=55" rel="stylesheet">
-    <link href="./assets/fonts.css?v=55" rel="stylesheet">
+    <link href="./assets/libs/fontawesome/css/all.min.css?v=56" rel="stylesheet">
+    <link href="./assets/fonts.css?v=56" rel="stylesheet">
     <style>
-      .pg026-picture-row img {
-        width: min(30%, 420px);
+      .pg027-picture-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        justify-items: center;
+      }
+
+      .pg027-picture-row img {
+        display: block;
+        width: auto;
+        max-height: 420px;
         max-width: 100%;
         height: auto;
         object-fit: contain;
       }
 
       @media (max-width: 1024px) {
-        .pg026-picture-row img {
-          width: min(100%, 420px);
+        .pg027-picture-row {
+          grid-template-columns: minmax(0, 1fr);
+          max-width: 420px;
+          margin-inline: auto;
         }
       }
     </style>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <script src="./assets/release-consistency.js?v=55"></script>
-<link rel="stylesheet" href="./assets/sign-language-video.css?v=55">
-  <link href="./assets/mobile-sheet-drag.css?v=55" rel="stylesheet">
+    <script src="./assets/release-consistency.js?v=56"></script>
+<link rel="stylesheet" href="./assets/sign-language-video.css?v=56">
+  <link href="./assets/mobile-sheet-drag.css?v=56" rel="stylesheet">
 </head>
 
 <body class="min-h-screen flex items-center justify-center">
@@ -43,7 +53,7 @@
       <h1 data-id="pg027_n0002" class="text-center text-4xl font-bold italic tracking-wide text-sky-500 max-lg:text-3xl max-sm:text-2xl">Taja majina ya picha hizi.</h1>
     </div>
 
-    <div class="pg026-picture-row relative z-10 mb-8 flex items-end justify-center gap-10 max-lg:flex-col max-lg:items-center max-lg:gap-6">
+    <div class="pg027-picture-row relative z-10 mb-8 items-end gap-10 max-lg:gap-6">
       <img data-id="pg027_im001" src="images/pg027_im001.jpg" alt="Nazi nzima na vipande viwili vya nazi vilivyokatwa.">
       <img data-id="pg027_im003" src="images/pg027_im003.jpg" alt="Nesi mwenye sare nyeupe na stethoskopu, ameshika ubao wa kuandikia.">
       <img data-id="pg027_im002" src="images/pg027_im002.jpg" alt="Dirisha la mbao lenye sehemu mbili.">
@@ -108,13 +118,12 @@
 
     <div class="relative z-50" id="interface-container"></div>
     <div class="relative z-50" id="nav-container"></div>
-    <script src="./assets/offline-preloader.js?v=55"></script>
-    <script src="./assets/scorm.js?v=55"></script>
-    <script src="./assets/image-description-default.js?v=55"></script>
-    <script src="./assets/media-playback-independence.js?v=55"></script>
-<script src="./assets/base.bundle.local.js?v=55"></script>
-<script src="./assets/sign-language-video.js?v=55"></script>
-  <script src="./assets/mobile-sheet-drag.js?v=55"></script>
+    <script src="./assets/offline-preloader.js?v=56"></script>
+    <script src="./assets/scorm.js?v=56"></script>
+    <script src="./assets/image-description-default.js?v=56"></script>
+    <script src="./assets/media-playback-independence.js?v=56"></script>
+<script src="./assets/base.bundle.local.js?v=56"></script>
+  <script src="./assets/mobile-sheet-drag.js?v=56"></script>
 </body>
 
 </html>
